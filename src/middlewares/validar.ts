@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { ObjectSchema } from 'joi';
+import { isValidObjectId } from 'mongoose';
 
 export const validarBody = (schema: ObjectSchema) =>
   (req: Request, res: Response, next: NextFunction): void => {
@@ -19,3 +20,12 @@ export const validarBody = (schema: ObjectSchema) =>
     req.body = value;
     next();
   };
+
+
+export function validarId(req: Request, res: Response, next: NextFunction): void {
+  if (!isValidObjectId(req.params.id)) {
+    res.status(400).json({ mensaje: 'El id no es válido' });
+    return;
+  }
+  next();
+}
