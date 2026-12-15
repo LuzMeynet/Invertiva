@@ -1,14 +1,15 @@
-import 'dotenv/config';            // carga las variables del .env
+import 'dotenv/config';            
 import express from 'express';
 import cors from 'cors';
 import { conectarDB } from './config/db';
+import authRoutes from './routes/auth.routes';
 
 const app = express();
 
-app.use(cors());                   // permite llamadas desde el frontend
-app.use(express.json());           // permite recibir JSON en el body
+app.use(cors());                   
+app.use(express.json());           
+app.use('/api/auth', authRoutes);
 
-// Ruta de prueba
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, mensaje: 'API Invertiva funcionando' });
 });
@@ -17,6 +18,6 @@ const PORT = process.env.PORT || 3000;
 
 conectarDB().then(() => {
   app.listen(PORT, () => {
-    console.log(`🚀 Servidor en http://localhost:${PORT}`);
+    console.log(`Servidor en http://localhost:${PORT}`);
   });
 });
