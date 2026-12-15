@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { PortafolioModel } from '../models/portafolio.model';
 import { ActivoModel } from '../models/activo.model';
 
-// GET /api/portafolios
+
 export async function listarPortafolios(_req: Request, res: Response): Promise<void> {
   const portafolios = await PortafolioModel
     .find({ usuario: res.locals.usuarioId })
@@ -11,7 +11,7 @@ export async function listarPortafolios(_req: Request, res: Response): Promise<v
   res.json(portafolios);
 }
 
-// GET /api/portafolios/:id
+
 export async function obtenerPortafolio(req: Request, res: Response): Promise<void> {
   const portafolio = await PortafolioModel.findOne({
     _id: req.params.id,
@@ -26,7 +26,7 @@ export async function obtenerPortafolio(req: Request, res: Response): Promise<vo
   res.json(portafolio);
 }
 
-// POST /api/portafolios
+
 export async function crearPortafolio(req: Request, res: Response): Promise<void> {
   const { nombre, montoObjetivo } = req.body;
   const usuario = res.locals.usuarioId;
@@ -41,7 +41,7 @@ export async function crearPortafolio(req: Request, res: Response): Promise<void
   res.status(201).json(portafolio);
 }
 
-// PUT /api/portafolios/:id
+
 export async function actualizarPortafolio(req: Request, res: Response): Promise<void> {
   const usuario = res.locals.usuarioId;
 
@@ -51,7 +51,7 @@ export async function actualizarPortafolio(req: Request, res: Response): Promise
     return;
   }
 
-  // Si cambia el nombre, que no choque con otro portafolio mío
+  
   if (req.body.nombre) {
     const duplicado = await PortafolioModel.exists({
       usuario,
@@ -64,13 +64,13 @@ export async function actualizarPortafolio(req: Request, res: Response): Promise
     }
   }
 
-  portafolio.set(req.body); // aplica solo los campos enviados
-  await portafolio.save();  // corre las validaciones del modelo
+  portafolio.set(req.body); 
+  await portafolio.save();  
 
   res.json(portafolio);
 }
 
-// DELETE /api/portafolios/:id  →  baja física
+
 export async function eliminarPortafolio(req: Request, res: Response): Promise<void> {
   const portafolio = await PortafolioModel.findOne({
     _id: req.params.id,
@@ -82,7 +82,7 @@ export async function eliminarPortafolio(req: Request, res: Response): Promise<v
     return;
   }
 
-  // Sus activos pasan a "sin portafolio"
+ 
   const { modifiedCount } = await ActivoModel.updateMany(
     { portafolio: portafolio._id },
     { portafolio: null }
