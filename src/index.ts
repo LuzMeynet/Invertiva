@@ -1,17 +1,26 @@
-import 'dotenv/config';            
-import express from 'express';
+import 'dotenv/config';
+import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import { conectarDB } from './config/db';
 import authRoutes from './routes/auth.routes';
+import portafolioRoutes from './routes/portafolio.routes';
 
 const app = express();
 
-app.use(cors());                   
-app.use(express.json());           
-app.use('/api/auth', authRoutes);
+app.use(cors());
+app.use(express.json());
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, mensaje: 'API Invertiva funcionando' });
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api/portafolios', portafolioRoutes);
+
+
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('❌', err);
+  res.status(500).json({ mensaje: 'Error interno del servidor' });
 });
 
 const PORT = process.env.PORT || 3000;
