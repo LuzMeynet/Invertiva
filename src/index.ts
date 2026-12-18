@@ -4,6 +4,8 @@ import cors from 'cors';
 import { conectarDB } from './config/db';
 import authRoutes from './routes/auth.routes';
 import portafolioRoutes from './routes/portafolio.routes';
+import activoRoutes from './routes/activo.routes';
+import rankingRoutes from './routes/ranking.routes';
 
 const app = express();
 
@@ -16,6 +18,8 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/portafolios', portafolioRoutes);
+app.use('/api/activos', activoRoutes);
+app.use('/api/ranking', rankingRoutes);
 
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
