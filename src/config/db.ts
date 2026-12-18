@@ -1,16 +1,25 @@
 import mongoose from 'mongoose';
 
-export async function conectarDB(): Promise<void> {
+let conexion: Promise<typeof mongoose> | null = null;
+
+export function conectarDB(): Promise<typeof mongoose> {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
-    throw new Error('Falta MONGODB_URI en el archivo .env');
+    throw new Error('Falta MONGODB_URI en las variables de entorno');
   }
 
-  try {
-    await mongoose.connect(uri);
-    console.log('✅ Conectado a MongoDB, base:', mongoose.connection.name);
-  } catch (error) {
-    console.error('❌ Error al conectar a MongoDB:', error);
-    process.exit(1); // si no hay base, no tiene sentido levantar la API
+  if (!conexion) {
+    conexion = mongoose
+      .connect(uri)
+      .then((m) => {
+        console.log('Conectado, base:', m.connection.name);
+        return m;
+      })
+      .catch((error) => {
+        conexion = null; 
+        throw error;
+      });
   }
+
+  return conexion;
 }
