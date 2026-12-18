@@ -16,6 +16,11 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, mensaje: 'API Invertiva funcionando' });
 });
 
+app.use(async (_req: Request, _res: Response, next: NextFunction) => {
+  await conectarDB();
+  next();
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/portafolios', portafolioRoutes);
 app.use('/api/activos', activoRoutes);
