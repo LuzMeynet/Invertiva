@@ -8,7 +8,7 @@ const activoSchema = new Schema(
     ticker: {
       type: String,
       required: [true, 'El ticker es obligatorio'],
-      uppercase: true,       // "ggal" se guarda como "GGAL"
+      uppercase: true,       
       trim: true,
     },
     nombre: { type: String, required: [true, 'El nombre es obligatorio'], trim: true },
@@ -22,7 +22,36 @@ const activoSchema = new Schema(
     fechaAlta: { type: Date, default: Date.now },
     fechaVenta: { type: Date, default: null },
   },
-  { versionKey: false }
+  {
+    versionKey: false,
+    toJSON: { virtuals: true }, 
+    id: false,                  
+  }
 );
+
+const redondear = (n: number) => Math.round(n * 100) / 100;
+
+activoSchema.virtual('inversion').get(function () {
+  return redondear(this.cantidad * this.precioCompra);
+});
+
+activoSchema.virtual('valorActual').get(function () {
+  return redondear(this.cantidad * this.precioActual);
+});
+
+activoSchema.virtual('resultado').get(function () {
+  return redondear(this.cantidad * (this.precioActual - this.precioCompra));
+});
+
+activoSchema.virtual('resultadoPorcentaje').get(function () {
+  if (this.precioCompra === 0) return 0;
+  return redondear(((this.precioActual - this.precioCompra) / this.precioCompra) * 100);
+});
+
+activoSchema.virtual('diasTenencia').get(function () {
+  const desde = this.fechaAlta ?? new Date();
+  const hasta = this.fechaVenta ?? new Date();
+  return Math.floor((hasta.getTime() - desde.getTime()) / 86_400_000);
+});
 
 export const ActivoModel = model('Activo', activoSchema, 'activos');
