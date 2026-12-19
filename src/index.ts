@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.routes';
 import portafolioRoutes from './routes/portafolio.routes';
 import activoRoutes from './routes/activo.routes';
 import rankingRoutes from './routes/ranking.routes';
+import catalogoRoutes from './routes/catalogo.routes';
 
 const app = express();
 
@@ -25,6 +26,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/portafolios', portafolioRoutes);
 app.use('/api/activos', activoRoutes);
 app.use('/api/ranking', rankingRoutes);
+app.use('/api/catalogo', catalogoRoutes);
 
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
