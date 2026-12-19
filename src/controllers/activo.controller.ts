@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { isValidObjectId } from 'mongoose';
 import { ActivoModel } from '../models/activo.model';
 import { PortafolioModel } from '../models/portafolio.model';
+import { buscarEnCatalogo } from '../data/catalogo';
 
 async function buscarActivoPropio(req: Request, res: Response) {
   const activo = await ActivoModel.findOne({
@@ -36,7 +37,6 @@ export async function obtenerActivo(req: Request, res: Response): Promise<void> 
   if (!activo) return;
   res.json(activo);
 }
-
 export async function crearActivo(req: Request, res: Response): Promise<void> {
   const usuario = res.locals.usuarioId;
   const { portafolio, ...datos } = req.body;
@@ -46,9 +46,12 @@ export async function crearActivo(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  const item = buscarEnCatalogo(datos.ticker)!;
+
   const activo = await ActivoModel.create({
     ...datos,
-    precioActual: datos.precioActual ?? datos.precioCompra,
+    nombre: item.nombre,
+    tipo: item.tipo,
     portafolio: portafolio ?? null,
     usuario,
   });
